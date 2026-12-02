@@ -33,7 +33,8 @@ async function build() {
     if (platform === 'darwin') {
         const app = join(bundle, 'Reel Player.app');
         const executable = join(app, 'Contents', 'MacOS', 'ReelPlayer');
-        run('lipo', ['-verify_arch', ...(arch === 'universal' ? ['arm64', 'x86_64'] : [arch === 'x64' ? 'x86_64' : arch]), executable]);
+        const slices = arch === 'universal' ? ['arm64', 'x86_64'] : [arch === 'x64' ? 'x86_64' : arch];
+        run('lipo', [executable, '-verify_arch', ...slices]);
         run('codesign', ['--force', '--deep', '--sign', '-', app]);
         run('codesign', ['--verify', '--deep', '--strict', app]);
         run('ditto', ['-c', '-k', '--keepParent', '--norsrc', app, `${base}.zip`]);

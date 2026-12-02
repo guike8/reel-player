@@ -4,7 +4,7 @@ Reel Player plays Instagram Reels or TikTok in a small window above WoW Forever.
 
 ## Download
 
-Open the latest successful [Build desktop apps workflow](../../actions/workflows/build.yml) and download the archive for your computer. Extract it and open the application inside.
+Open the latest successful [Build desktop apps workflow](https://github.com/guike8/reel-player/actions/workflows/build.yml) and download the archive for your computer. Extract it and open the application inside.
 
 | System | Architecture | Open |
 | --- | --- | --- |
