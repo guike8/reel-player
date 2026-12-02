@@ -1,0 +1,49 @@
+name: Build desktop apps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos, arch: universal, runner: macos-15, extension: zip }
+          - { os: windows, arch: x64, runner: windows-2025, extension: zip }
+          - { os: windows, arch: arm64, runner: windows-11-arm, extension: zip }
+          - { os: linux, arch: x64, runner: ubuntu-24.04, extension: tar.gz }
+          - { os: linux, arch: arm64, runner: ubuntu-24.04-arm, extension: tar.gz }
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+      - name: Test Electron on Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+          xvfb-run -a npm run test:desktop
+      - name: Test Electron on macOS or Windows
+        if: runner.os != 'Linux'
+        run: npm run test:desktop
+      - run: npm run package -- ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/ReelPlayer-*-${{ matrix.os }}-${{ matrix.arch }}.${{ matrix.extension }}
+          archive: false
+          if-no-files-found: error

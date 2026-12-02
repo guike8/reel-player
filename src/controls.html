@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+    <title>Reel Player</title>
+    <link rel="stylesheet" href="controls.css">
+    <script src="controls.js" defer></script>
+</head>
+<body>
+    <main aria-label="Reel Player controls">
+        <div class="row">
+            <label for="site" class="sr-only">Video service</label>
+            <select id="site">
+                <option value="instagram">Instagram</option>
+                <option value="tiktok">TikTok</option>
+            </select>
+            <span class="spacer"></span>
+            <button type="button" id="login">Sign In</button>
+            <button type="button" id="feed">Feed</button>
+        </div>
+        <div class="row">
+            <label><input id="auto" type="checkbox"> Auto-advance</label>
+            <label><input id="pin" type="checkbox" checked> Float over WoW</label>
+            <span class="spacer"></span>
+            <button type="button" id="next">Next Clip</button>
+        </div>
+        <div class="detail" aria-live="polite"><span id="host"></span><span id="status"></span></div>
+    </main>
+</body>
+</html>
