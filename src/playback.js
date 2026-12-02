@@ -3,7 +3,7 @@
 
     const nextSelectors = {
         instagram: '[aria-label="Next reel" i], [aria-label="Next video" i], [aria-label="Scroll down" i]',
-        tiktok: '[data-e2e="arrow-down"], [data-e2e="arrow-right"], [aria-label="Next video" i], [aria-label="Scroll down" i]',
+        tiktok: '[data-e2e="feed-navigation-next"], [data-e2e="arrow-down"], [data-e2e="arrow-right"], [aria-label="Go to next video" i], [aria-label="Next video" i], [aria-label="Scroll down" i]',
     };
     const editor = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
     let enabled = false;

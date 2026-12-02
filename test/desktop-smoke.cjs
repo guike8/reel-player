@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { mkdtempSync, readFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
+const { pinOverlay } = require('../src/overlay.cjs');
 
 app.setPath('userData', mkdtempSync(join(tmpdir(), 'reel-player-smoke-')));
 const source = readFileSync(join(__dirname, '../src/playback.js'), 'utf8');
@@ -14,6 +15,12 @@ app.whenReady().then(async () => {
     const testSession = session.fromPartition('fixture');
     testSession.protocol.handle('https', () => new Response(fixture, { headers: { 'Content-Type': 'text/html' } }));
     const window = new BrowserWindow({ show: false, width: 480, height: 680 });
+    pinOverlay(window, true);
+    assert.equal(window.isAlwaysOnTop(), true);
+    if (process.platform === 'darwin') assert.equal(window.isVisibleOnAllWorkspaces(), true);
+    pinOverlay(window, false);
+    assert.equal(window.isAlwaysOnTop(), false);
+    if (process.platform === 'darwin') assert.equal(window.isVisibleOnAllWorkspaces(), false);
     const view = new WebContentsView({ webPreferences: {
         session: testSession, contextIsolation: true, nodeIntegration: false, sandbox: true,
     } });

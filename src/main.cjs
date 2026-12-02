@@ -3,6 +3,7 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { sites, allowedPage } = require('./sites.cjs');
+const { pinOverlay } = require('./overlay.cjs');
 
 const controlsURL = 'reel-player://app/';
 const controlsHeight = 113;
@@ -15,6 +16,9 @@ const controlsFiles = new Map([
 ]);
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'reel-player', privileges: { standard: true, secure: true } }]);
+if (process.platform === 'linux' && process.env.DISPLAY && !app.commandLine.hasSwitch('ozone-platform')) {
+    app.commandLine.appendSwitch('ozone-platform', 'x11');
+}
 
 function createPlayer() {
     const window = new BrowserWindow({
@@ -29,7 +33,6 @@ function createPlayer() {
 
     let site = sites.instagram;
     let automatic = false;
-    let pinned = true;
     let hotkey = false;
     let feedback = '';
 
@@ -53,6 +56,7 @@ function createPlayer() {
         if (window.isDestroyed() || contents.isDestroyed()) return;
         const visible = window.isVisible() && !window.isMinimized();
         contents.setAudioMuted(!visible);
+        contents.setBackgroundThrottling(!visible);
         void invokePlayback(`globalThis.reelPlayer?.setVisible(${visible}); globalThis.reelPlayer?.setEnabled(${automatic && visible});`)
             .catch(() => {}); // A navigation can replace the target document during evaluation.
     }
@@ -77,12 +81,6 @@ function createPlayer() {
         }
     }
 
-    function setPin(value) {
-        pinned = value;
-        window.setAlwaysOnTop(pinned);
-        if (process.platform === 'darwin') window.setVisibleOnAllWorkspaces(pinned, { visibleOnFullScreen: pinned });
-    }
-
     function handleAction(event, action, value) {
         if (window.isDestroyed() || event.sender !== window.webContents || event.senderFrame?.url !== controlsURL) return;
         switch (action) {
@@ -94,7 +92,7 @@ function createPlayer() {
                 break;
             case 'login': load(site.login); break;
             case 'feed': load(site.feed); break;
-            case 'pin': if (typeof value === 'boolean') setPin(value); break;
+            case 'pin': if (typeof value === 'boolean') pinOverlay(window, value); break;
             case 'auto':
                 if (typeof value === 'boolean') {
                     automatic = value;
@@ -118,7 +116,10 @@ function createPlayer() {
                 if (window.isDestroyed()) return;
                 if (window.isMinimized()) window.restore();
                 else if (window.isVisible()) window.hide();
-                else window.showInactive();
+                else {
+                    window.showInactive();
+                    if (window.isAlwaysOnTop()) window.moveTop();
+                }
             });
         } catch {
             hotkey = false;
@@ -167,7 +168,7 @@ function createPlayer() {
     ipcMain.on('player:action', handleAction);
     window.once('ready-to-show', () => {
         layout();
-        setPin(true);
+        pinOverlay(window, true);
         registerShortcut();
         window.show();
         load(site.feed);

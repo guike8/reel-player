@@ -6,7 +6,7 @@ const { runInNewContext } = require('node:vm');
 
 const script = readFileSync(join(__dirname, '../src/playback.js'), 'utf8');
 
-function fixture(url = 'https://www.instagram.com/reels/') {
+function fixture(url = 'https://www.instagram.com/reels/', controlMatches = () => true) {
     let time = 0;
     let tick;
     let clicks = 0;
@@ -37,7 +37,7 @@ function fixture(url = 'https://www.instagram.com/reels/') {
     const document = {
         visibilityState: 'visible',
         activeElement: { closest: () => null },
-        querySelectorAll: selector => selector === 'video' ? videos : controls,
+        querySelectorAll: selector => selector === 'video' ? videos : controlMatches(selector) ? controls : [],
         addEventListener: (name, callback) => { events[name] = callback; },
         scrollingElement: scroller,
     };
@@ -85,6 +85,13 @@ test('looping clips advance after the wrap', () => {
     f.video.currentTime = 0.1;
     f.advanceTime();
     assert.equal(f.clicks(), 1);
+});
+
+test('TikTok advances through the For You feed’s next-video button', () => {
+    const f = fixture('https://www.tiktok.com/foryou', selector => selector.includes('[data-e2e="feed-navigation-next"]'));
+    assert.equal(f.player.next(), 'moving');
+    assert.equal(f.clicks(), 1);
+    assert.equal(f.scroll(), 0);
 });
 
 test('manual seeking and typing do not advance the feed', () => {
